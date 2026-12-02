@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lunar South Pole Navigator // NASA Space Apps D05</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- STARRY MILKY WAY SKY BACKGROUND -->
+  <canvas id="starfieldBg"></canvas>
+
+  <!-- LUNAR GLOBE MODAL OVERLAY -->
+  <div id="globeOverlay" class="globe-overlay hidden">
+    <div class="globe-stage">
+      <div class="globe-ring">
+        <canvas id="lunarGlobeCanvas" width="520" height="520"></canvas>
+      </div>
+      <div class="globe-hint" data-i18n="globe_hint">
+        Kéo để xoay Mặt Trăng · Bấm vào điểm sáng cực Nam để chọn bãi đáp
+      </div>
+      <button type="button" id="btnCloseGlobe" class="btn-return-snapshot" data-i18n="btn_return_snapshot">
+        Trở về giao diện chính
+      </button>
+    </div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- TOP HEADER & MAIN NAVIGATION MENU -->
+    <header class="top-nav">
+      <div class="brand-tag" id="brandHomeBtn" style="cursor:pointer;" title="Về Trang chủ">
+        <span class="brand-dot"></span>
+        <span>NASA D05 // LUNAR SOUTH POLE NAVIGATOR</span>
+      </div>
+
+      <!-- PRIMARY SECTION MENU -->
+      <nav class="main-menu" id="mainMenuTabs" aria-label="Main Navigation">
+        <button type="button" class="menu-tab active" data-view="view-home" data-i18n="nav_home">
+          🏠 Trang chủ
+        </button>
+        <button type="button" class="menu-tab" data-view="view-horizon" data-i18n="nav_horizon">
+          🔭 Mô phỏng Chân trời
+        </button>
+        <button type="button" class="menu-tab" data-view="view-h2h" data-i18n="nav_h2h">
+          ⚖ So sánh đối đầu
+        </button>
+        <button type="button" class="menu-tab" data-view="view-charts" data-i18n="nav_charts">
+          📈 Biểu đồ &amp; Radar 360°
+        </button>
+        <button type="button" class="menu-tab" data-view="view-ranking" data-i18n="nav_ranking">
+          🏆 Bảng xếp hạng
+        </button>
+        <button type="button" class="menu-tab" data-view="view-crater" data-i18n="nav_crater">
+          🕳 Địa hình &amp; Dữ liệu NASA
+        </button>
+      </nav>
+
+      <!-- GLOBAL CONTROLS & LANGUAGE -->
+      <div class="nav-actions">
+        <button type="button" id="btnOpenGlobe" class="pill-btn" data-i18n="btn_open_globe">
+          🌕 Địa cầu
+        </button>
+
+        <label class="year-input-pill">
+          <span data-i18n="lbl_year">Năm:</span>
+          <input type="number" id="yearInput" min="1970" max="2100" value="2026" />
+        </label>
+
+        <label class="pill-btn" style="display:inline-flex; align-items:center; gap:0.35rem;">
+          <input type="checkbox" id="terrainMaskCheck" checked style="accent-color:#f0c265;" />
+          <span data-i18n="lbl_dem">LOLA DEM</span>
+        </label>
+
+        <button type="button" id="btnExportCsv" class="pill-btn" title="Xuất bảng dữ liệu CSV">⬇ CSV</button>
+        <button type="button" id="btnExportJson" class="pill-btn" title="Xuất báo cáo JSON">⬇ JSON</button>
+
+        <button type="button" id="btnLangVi" class="pill-btn active">VI</button>
+        <button type="button" id="btnLangEn" class="pill-btn">EN</button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: TRANG CHỦ (MỤC TIÊU, HƯỚNG DẪN SỬ DỤNG & NGUỒN GITHUB)   -->
+    <!-- =================================================================== -->
+    <section id="view-home" class="page-section active">
+      <div class="home-hero-card">
+        <div class="kicker" data-i18n="home_kicker">NASA SPACE APPS CHALLENGE · THEME D05</div>
+        <h1 class="home-title" data-i18n="home_title">
+          Lunar Landing Site Navigator
+        </h1>
+        <p class="home-subtitle" data-i18n="home_subtitle">
+          Hệ thống mô phỏng thiên văn học và phân tích địa hình Cực Nam Mặt Trăng giúp xác định các khung thời gian vàng (UTC) để tàu đổ bộ quan sát đồng thời Mặt Trời (duy trì năng lượng pin mặt trời) và Trái Đất (duy trì liên lạc trực tiếp).
+        </p>
+
+        <div class="home-cta-group">
+          <button type="button" class="pill-btn active cta-large" data-goto="view-horizon" data-i18n="home_btn_start">
+            🚀 Bắt đầu mô phỏng Chân trời →
+          </button>
+          <button type="button" class="pill-btn cta-large" data-goto="view-h2h" data-i18n="home_btn_compare">
+            ⚖ So sánh các bãi đáp NASA
+          </button>
+          <a href="https://github.com/anhduc291120082k8-sketch/GROUP1---K71S-AE1---Let-s-conquest-to-The-Moon-Together.git" target="_blank" rel="noopener noreferrer" class="pill-btn cta-large github-btn" id="githubRepoLink">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px; margin-right:6px;">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            <span data-i18n="home_btn_github">Mã nguồn GitHub ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3 MAIN PILLARS -->
+      <div class="home-grid">
+        <article class="home-box">
+          <div class="home-box-badge" data-i18n="goal_badge">01 · MỤC TIÊU HƯỚNG ĐẾN</div>
+          <h2 data-i18n="goal_title">Giải quyết bài toán sinh tồn &amp; liên lạc tại Cực Nam</h2>
+          <p class="home-box-desc" data-i18n="goal_desc">
+            Tại vùng Cực Nam Mặt Trăng (Artemis III &amp; CLPS), Mặt Trời và Trái Đất luôn di chuyển sát đường chân trời và dễ bị che khuất bởi các vách miệng hố sâu. Ứng dụng giúp kỹ sư sứ mệnh và nhà nghiên cứu:
+          </p>
+          <ul class="home-list">
+            <li data-i18n="goal_li_1">
+              <strong>Tối ưu hóa cửa sổ kép (Dual-Visibility):</strong> Tính chính xác số giờ thấy đồng thời Mặt Trời (sạc pin, sưởi ấm) và Trái Đất (truyền dữ liệu trực tiếp không cần vệ tinh chuyển tiếp).
+            </li>
+            <li data-i18n="goal_li_2">
+              <strong>Mô phỏng địa hình 360° thực tế:</strong> Tích hợp dữ liệu độ cao số <strong>NASA LRO LOLA DEM</strong> từ tầm nhìn camera cao 2 m, giải thích hiện tượng vẫn thấy thiên thể ở góc cao âm (ví dụ -1,4°) trên các cao nguyên như Mons Mouton.
+            </li>
+            <li data-i18n="goal_li_3">
+              <strong>Hỗ trợ ra quyết định đa tiêu chí:</strong> Đánh giá 10 bãi đáp tiềm năng của NASA hoặc nhập tọa độ Selenographic tùy ý cho bất kỳ năm nào (1970–2100).
+            </li>
+          </ul>
+        </article>
+
+        <article class="home-box">
+          <div class="home-box-badge" data-i18n="guide_badge">02 · HƯỚNG DẪN SỬ DỤNG</div>
+          <h2 data-i18n="guide_title">Khám phá từng phân hệ trên thanh Menu</h2>
+          <ol class="home-steps">
+            <li data-i18n="guide_step_1">
+              <strong>🔭 Mô phỏng Chân trời:</strong> Chọn bãi đáp (Athena, Odysseus, Shackleton...) hoặc bấm <em>⚙ Tùy chỉnh UTC / Tọa độ</em>. Kéo thanh trượt UTC hoặc bấm <em>▶ Chạy</em> để xem Mặt Trời &amp; Trái Đất di chuyển qua đường chân trời màu cát.
+            </li>
+            <li data-i18n="guide_step_2">
+              <strong>⚖ So sánh đối đầu:</strong> Chọn <strong>Điểm đáp A</strong> và <strong>Điểm đáp B</strong> để xem chênh lệch giờ nắng, giờ liên lạc, chuỗi liên tục dài nhất và biểu đồ chồng quỹ đạo.
+            </li>
+            <li data-i18n="guide_step_3">
+              <strong>📈 Biểu đồ &amp; Radar 360°:</strong> Theo dõi đồ thị góc cao theo thời gian, biểu đồ cực Polar Sky-Plot và dải trạng thái quan sát liên tục.
+            </li>
+            <li data-i18n="guide_step_4">
+              <strong>🏆 Bảng xếp hạng &amp; Xuất dữ liệu:</strong> Sắp xếp cả 10 bãi đáp NASA theo từng tiêu chí, bấm vào một dòng để nạp nhanh tọa độ, hoặc tải báo cáo <strong>CSV / JSON</strong> ở thanh công cụ trên cùng.
+            </li>
+          </ol>
+        </article>
+
+        <article class="home-box">
+          <div class="home-box-badge" data-i18n="git_badge">03 · NGUỒN GITHUB &amp; DỮ LIỆU MỞ</div>
+          <h2 data-i18n="git_title">Kiến trúc thuần Client-Side &amp; Kho lưu trữ GitHub</h2>
+          <p class="home-box-desc" data-i18n="git_desc">
+            Dự án được phát triển theo kiến trúc Web tĩnh chuẩn mở (Vanilla HTML5, CSS3, JavaScript ES6 Canvas), không phụ thuộc thư viện nặng, chạy mượt mà trực tiếp trên trình duyệt hoặc GitHub Pages.
+          </p>
+          <div class="repo-card">
+            <div class="repo-header">
+              <span class="repo-name">📦 Lunar_Landing_Navigator</span>
+              <span class="repo-tag">MIT License</span>
+            </div>
+            <ul class="repo-files">
+              <li><code>index.html</code> — Giao diện đa phân hệ &amp; điều hướng menu</li>
+              <li><code>logic.js</code> — Bộ tính toán lịch thiên văn Selenographic &amp; LOLA DEM</li>
+              <li><code>app.js</code> — Kết xuất Canvas 2D, Địa cầu 3D giả lập &amp; Xuất CSV/JSON</li>
+              <li><code>data/sites.json</code> — Tọa độ 10 bãi đáp NASA Artemis III &amp; CLPS</li>
+            </ul>
+            <div class="repo-actions">
+              <a href="https://github.com/anhduc291120082k8-sketch/GROUP1---K71S-AE1---Let-s-conquest-to-The-Moon-Together.git" target="_blank" rel="noopener noreferrer" class="pill-btn active" style="text-decoration:none; display:inline-block;" data-i18n="git_open_link">
+                Mở Repository trên GitHub ↗
+              </a>
+              <button type="button" class="pill-btn" data-goto="view-crater" data-i18n="git_nasa_sources">
+                Xem nguồn dữ liệu NASA →
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: MÔ PHỎNG CHÂN TRỜI & KPI TELEMETRY                       -->
+    <!-- =================================================================== -->
+    <section id="view-horizon" class="page-section">
+      <div class="hero-split">
+        <section class="horizon-panel">
+          <h2 class="panel-heading" data-i18n="horizon_heading">Chân trời tại điểm đáp</h2>
+          <div class="panel-submeta">
+            <span id="horizonSubMeta">Athena · 2026-11-14 00:00 UTC</span>
+            <span id="horizonStepTag" style="font-family:monospace; color:#f0c265;">2m LOLA DEM</span>
+          </div>
+
+          <div class="view-pills" id="horizonViewPills">
+            <button type="button" class="view-pill active" data-mode="sun" data-i18n="pill_sun">
+              Nhìn về Mặt Trời
+            </button>
+            <button type="button" class="view-pill" data-mode="earth" data-i18n="pill_earth">
+              Nhìn về Trái Đất
+            </button>
+            <button type="button" class="view-pill" data-mode="both" data-i18n="pill_both">
+              Cả Trái Đất &amp; Mặt Trời
+            </button>
+          </div>
+
+          <div class="horizon-canvas-box">
+            <canvas id="horizonTerrainCanvas" width="660" height="270"></canvas>
+          </div>
+
+          <div class="time-scrubber">
+            <button type="button" id="btnPlayScrub" class="play-mini-btn">▶ Chạy</button>
+            <span data-i18n="lbl_scrub">Mốc UTC:</span>
+            <input type="range" id="timeScrubSlider" min="0" max="83" value="0" />
+            <span id="timeScrubValue">00:00 UTC</span>
+          </div>
+
+          <p class="horizon-caption" data-i18n="horizon_caption">
+            Đường màu cát là chân trời địa hình từ độ cao 2 m. Nét đứt 0° là mặt phẳng ngang; một thiên thể vẫn có thể nhìn thấy ở độ cao âm nếu chân trời địa hình thấp hơn.
+          </p>
+
+          <div class="body-readouts">
+            <div class="readout-block" id="sunReadoutBlock"></div>
+            <div class="readout-block" id="earthReadoutBlock"></div>
+          </div>
+        </section>
+
+        <section class="editorial-hero">
+          <div class="kicker" data-i18n="kicker">CỰC NAM MẶT TRĂNG</div>
+          <h1 class="hero-question" data-i18n="hero_question">
+            Ở đâu có thể thấy cả Mặt Trời và Trái Đất?
+          </h1>
+
+          <div class="site-pills-row">
+            <button type="button" class="pill-btn active" data-site="athena-im2">Athena</button>
+            <button type="button" class="pill-btn" data-site="odysseus-im1">Odysseus</button>
+            <button type="button" class="pill-btn" data-site="shackleton-ridge">Shackleton</button>
+            <button type="button" class="pill-btn" data-site="malapert-massif">Malapert</button>
+            <select id="allSitesDropdown" class="site-select-compact" aria-label="All Landing Sites"></select>
+            <button type="button" id="btnToggleCustom" class="pill-btn" data-i18n="btn_custom_toggle">
+              ⚙ Tùy chỉnh UTC / Tọa độ
+            </button>
+          </div>
+
+          <div id="customControlsBox" class="custom-controls-box hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <strong style="font-size:0.82rem; color:#f0c265;" data-i18n="custom_box_title">
+                Tham số mô phỏng tùy chỉnh (UTC &amp; Tọa độ Lat/Lon)
+              </strong>
+              <button type="button" id="btnApplyCustom" class="pill-btn active" style="padding:0.28rem 0.7rem; font-size:0.76rem;" data-i18n="btn_apply_custom">
+                Áp dụng tính toán
+              </button>
+            </div>
+            <div class="custom-grid">
+              <div class="field-mini">
+                <label data-i18n="lbl_start_utc">Bắt đầu (UTC):</label>
+                <input type="datetime-local" id="customStartUtc" value="2026-11-14T00:00" />
+              </div>
+              <div class="field-mini">
+                <label data-i18n="lbl_end_utc">Kết thúc (UTC):</label>
+                <input type="datetime-local" id="customEndUtc" value="2026-11-20T23:00" />
+              </div>
+              <div class="field-mini">
+                <label data-i18n="lbl_step_hr">Bước nhảy thời gian:</label>
+                <select id="customStepHours">
+                  <option value="1">1 giờ (Chi tiết cao)</option>
+                  <option value="2" selected>2 giờ (Tiêu chuẩn)</option>
+                  <option value="4">4 giờ</option>
+                  <option value="6">6 giờ</option>
+                </select>
+              </div>
+              <div class="field-mini">
+                <label data-i18n="lbl_coord_mode">Chế độ tọa độ:</label>
+                <select id="coordSourceMode">
+                  <option value="preset">Dùng bãi đáp NASA đang chọn</option>
+                  <option value="custom">Nhập tọa độ Lat/Lon tùy ý</option>
+                </select>
+              </div>
+              <div class="field-mini">
+                <label data-i18n="lbl_custom_lat">Vĩ độ (Latitude °, -90 đến 90):</label>
+                <input type="number" id="customLatInput" step="0.01" min="-90" max="90" value="-86.50" />
+              </div>
+              <div class="field-mini">
+                <label data-i18n="lbl_custom_lon">Kinh độ (Longitude °, -180 đến 180):</label>
+                <input type="number" id="customLonInput" step="0.01" min="-180" max="180" value="15.00" />
+              </div>
+            </div>
+          </div>
+
+          <div class="selected-site-label" id="heroSiteName">Athena</div>
+
+          <div class="big-metric-row">
+            <span class="big-gold-num" id="heroOverlapHours">139</span>
+            <span class="big-unit-sub" id="heroTotalHours">/ 168 h · Run B2</span>
+          </div>
+
+          <div class="metric-desc" data-i18n="metric_desc">
+            thấy đồng thời Mặt Trời và Trái Đất
+          </div>
+          <div class="metric-compare-note" id="heroCompareNote">
+            Cùng tuần này, Odysseus có 47 giờ.
+          </div>
+
+          <div class="utc-group-label" id="utcYearLabel">2026 · UTC</div>
+          <div class="week-pills-row" id="periodPills">
+            <button type="button" class="pill-btn active" data-period="w1">14–20/11</button>
+            <button type="button" class="pill-btn" data-period="w2">21–27/11</button>
+            <button type="button" class="pill-btn" data-period="m1" data-i18n="period_month">Tháng 11 (30 ngày)</button>
+          </div>
+
+          <div class="hero-links-row">
+            <button type="button" class="compare-all-link" data-goto="view-h2h">
+              <span data-i18n="link_h2h">⚖ So sánh đối đầu 2 địa điểm →</span>
+            </button>
+            <button type="button" class="compare-all-link" data-goto="view-ranking">
+              <span data-i18n="link_compare_all">📊 Bảng xếp hạng cả 10 địa điểm →</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <section class="kpi-ribbon" id="kpiRibbon"></section>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: SO SÁNH ĐỐI ĐẦU (HEAD-TO-HEAD A VS B)                    -->
+    <!-- =================================================================== -->
+    <section id="view-h2h" class="page-section">
+      <div class="section-card">
+        <div class="section-header-bar">
+          <div>
+            <h2 data-i18n="dtab_h2h">⚖ So sánh đối đầu (A vs B)</h2>
+            <p class="section-sub" data-i18n="sub_h2h">Đối chiếu trực tiếp hiệu suất chiếu sáng Mặt Trời và tầm nhìn Trái Đất giữa hai bãi đáp bất kỳ.</p>
+          </div>
+          <div class="utc-badge" id="h2hUtcBadge">2026 · UTC (14–20/11)</div>
+        </div>
+
+        <div class="h2h-toolbar">
+          <div class="h2h-selectors">
+            <label style="font-size:0.82rem; color:#f0c265; font-weight:600;" data-i18n="lbl_site_a">Điểm đáp A:</label>
+            <select id="compareSiteASelect" class="site-select-compact"></select>
+            <span style="color:var(--text-secondary); font-weight:700;">VS</span>
+            <label style="font-size:0.82rem; color:#67d4f1; font-weight:600;" data-i18n="lbl_site_b">Điểm đáp B:</label>
+            <select id="compareSiteBSelect" class="site-select-compact"></select>
+          </div>
+          <button type="button" id="btnSwapCompare" class="pill-btn" data-i18n="btn_swap">⇄ Đảo vị trí A / B</button>
+        </div>
+
+        <div class="h2h-cards-grid" id="h2hDeltaCards"></div>
+
+        <div class="chart-box">
+          <div class="chart-box-header">
+            <h4 data-i18n="chart_h2h_title">So sánh biến thiên độ cao Mặt Trời &amp; Trái Đất giữa Điểm A và Điểm B</h4>
+            <div class="legend-inline">
+              <span><i class="legend-dot" style="background:#f0c265;"></i>Mặt Trời (A)</span>
+              <span><i class="legend-dot" style="background:#67d4f1;"></i>Trái Đất (A)</span>
+              <span><i class="legend-dot" style="background:#f97316;"></i>Mặt Trời (B - nét đứt)</span>
+              <span><i class="legend-dot" style="background:#a78bfa;"></i>Trái Đất (B - nét đứt)</span>
+            </div>
+          </div>
+          <canvas id="compareOverlayCanvas" class="responsive-chart" width="1100" height="270"></canvas>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_metric">Chỉ tiêu phân tích</th>
+                <th id="thSiteAName" style="color:#f0c265;">Athena</th>
+                <th id="thSiteBName" style="color:#67d4f1;">Odysseus</th>
+                <th data-i18n="th_diff">Chênh lệch (A − B)</th>
+              </tr>
+            </thead>
+            <tbody id="h2hCompareTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: BIỂU ĐỒ QUỸ ĐẠO & RADAR 360°                             -->
+    <!-- =================================================================== -->
+    <section id="view-charts" class="page-section">
+      <div class="section-card">
+        <div class="section-header-bar">
+          <div>
+            <h2 data-i18n="dtab_charts">📈 Biểu đồ quỹ đạo &amp; Radar 360°</h2>
+            <p class="section-sub" id="chartsSiteSubtitle">Đang phân tích bãi đáp: Athena (Mons Mouton)</p>
+          </div>
+          <button type="button" class="pill-btn" data-goto="view-horizon" data-i18n="btn_back_horizon">
+            ← Đổi bãi đáp / Khung giờ UTC
+          </button>
+        </div>
+
+        <div class="v2-charts-grid">
+          <div class="chart-box" style="margin-bottom:0;">
+            <div class="chart-box-header">
+              <h4 data-i18n="chart_elev_title">Biến thiên độ cao Mặt Trời &amp; Trái Đất theo thời gian (UTC)</h4>
+              <div class="legend-inline">
+                <span><i class="legend-dot" style="background:#f0c265;"></i>Mặt Trời</span>
+                <span><i class="legend-dot" style="background:#67d4f1;"></i>Trái Đất</span>
+                <span><i class="legend-dot" style="background:rgba(92,214,156,0.45);"></i>Cửa sổ thấy cả hai</span>
+              </div>
+            </div>
+            <canvas id="elevationTimeCanvas" class="responsive-chart" width="720" height="280"></canvas>
+          </div>
+
+          <div class="chart-box" style="margin-bottom:0;">
+            <div class="chart-box-header">
+              <h4 data-i18n="chart_radar_title">Biểu đồ cực 360° (Polar Sky-Plot)</h4>
+            </div>
+            <canvas id="polarRadarCanvas" class="responsive-chart" width="380" height="280"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-box" style="margin-bottom:0;">
+          <div class="chart-box-header">
+            <h4 data-i18n="chart_strip_title">Dải trạng thái quan sát liên tục (Visibility Timeline Strip)</h4>
+            <div class="legend-inline">
+              <span><i class="legend-dot" style="background:#5cd69c;"></i>Cả hai cùng thấy</span>
+              <span><i class="legend-dot" style="background:#f0c265;"></i>Chỉ Mặt Trời</span>
+              <span><i class="legend-dot" style="background:#67d4f1;"></i>Chỉ Trái Đất</span>
+              <span><i class="legend-dot" style="background:#334155;"></i>Đều bị che khuất</span>
+            </div>
+          </div>
+          <canvas id="timelineStripCanvas" class="responsive-chart" width="1100" height="72"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: BẢNG XẾP HẠNG 10 BÃI ĐÁP NASA                            -->
+    <!-- =================================================================== -->
+    <section id="view-ranking" class="page-section">
+      <div class="section-card">
+        <div class="section-header-bar">
+          <div>
+            <h2 data-i18n="dtab_rank">🏆 Bảng xếp hạng 10 bãi đáp NASA</h2>
+            <p class="section-sub" data-i18n="rank_hint">
+              Bấm vào một dòng bất kỳ để nạp tọa độ đó sang mục Mô phỏng Chân trời.
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label style="font-size:0.8rem; color:var(--text-secondary);" data-i18n="lbl_sort_by">Sắp xếp theo:</label>
+            <select id="rankSortSelect" class="site-select-compact">
+              <option value="overlapHours">Giờ thấy đồng thời cả hai (Cao → Thấp)</option>
+              <option value="sunHours">Giờ chiếu sáng Mặt Trời (Cao → Thấp)</option>
+              <option value="earthHours">Giờ liên lạc Trái Đất (Cao → Thấp)</option>
+              <option value="longestStreakHours">Chuỗi liên tục dài nhất (Cao → Thấp)</option>
+              <option value="lat">Vĩ độ gần cực Nam nhất (-90°)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="th_site">Địa điểm hạ cánh</th>
+                <th data-i18n="th_coord">Tọa độ</th>
+                <th data-i18n="th_elev">Độ cao / Đáy hố</th>
+                <th data-i18n="th_sun">Thấy Mặt Trời</th>
+                <th data-i18n="th_earth">Thấy Trái Đất</th>
+                <th data-i18n="th_streak">Chuỗi liên tục</th>
+                <th data-i18n="th_both">Đồng thời cả hai</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 6: ĐỊA HÌNH LÒNG HỐ & NGUỒN DỮ LIỆU NASA                    -->
+    <!-- =================================================================== -->
+    <section id="view-crater" class="page-section">
+      <div class="section-card" style="margin-bottom:1.5rem;">
+        <div class="section-header-bar">
+          <div>
+            <h2 data-i18n="dtab_crater">🕳 Độ sâu đáy hố &amp; Đường chân trời 0°</h2>
+          </div>
+        </div>
+        <div class="crater-grid">
+          <div id="craterCrossSectionBox"></div>
+          <div>
+            <h3 style="margin-bottom:0.5rem;" data-i18n="crater_title">
+              Vì sao đứng trên cao nguyên/vành hố lại thấy thiên thể ở độ cao âm?
+            </h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.55; margin-bottom:1rem;" data-i18n="crater_explain">
+              Khi tàu đổ bộ đứng trên khối núi cao (như Mons Mouton hay Malapert) nhìn xuống lòng hố sâu hàng km, đường chân trời địa hình thực tế nằm thấp hơn mặt phẳng ngang 0° (ví dụ -1,4°). Nhờ vậy, Trái Đất hoặc Mặt Trời ở góc -0,2° vẫn nằm phía trên đường màu cát và liên lạc bình thường.
+            </p>
+            <div class="slider-row">
+              <label for="rimSlider" data-i18n="lbl_rim">Góc chân trời địa hình:</label>
+              <input type="range" id="rimSlider" min="-2.5" max="3.5" step="0.1" value="-1.4" />
+              <span id="rimSliderVal" style="font-family:monospace; color:#f0c265;">-1.4°</span>
+            </div>
+            <div class="slider-row">
+              <label for="depthSlider" data-i18n="lbl_depth">Độ sâu đáy hố liền kề:</label>
+              <input type="range" id="depthSlider" min="1.0" max="4.5" step="0.1" value="3.2" />
+              <span id="depthSliderVal" style="font-family:monospace; color:#67d4f1;">-3.2 km</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header-bar">
+          <div>
+            <h2 data-i18n="dtab_sources">🛰 Nguồn dữ liệu NASA chính thống</h2>
+            <p class="section-sub" data-i18n="sub_sources">Các kho dữ liệu lịch thiên văn và địa hình số (DEM) làm cơ sở tính toán cho ứng dụng.</p>
+          </div>
+        </div>
+        <div class="sources-grid" id="nasaSourcesBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./logic.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
