@@ -1,12 +1,13 @@
-# Lunar Landing Site Navigator
+# Lunar Landing Site Navigator v5 (Multi-Section Edition)
 **NASA Space Apps Challenge · Theme D05**
 
-## 1. Cấu trúc dự án
-- `index.html`: Giao diện đa phân hệ (Trang chủ, Mô phỏng Chân trời, So sánh đối đầu, Biểu đồ & Radar 360°, Bảng xếp hạng, Địa hình & Dữ liệu NASA).
-- `style.css`: Giao diện chủ đề không gian tối, bố cục đáp ứng đa thiết bị.
-- `logic.js`: Bộ tính toán lịch thiên văn Selenographic, đường chân trời địa hình 360° LOLA DEM, so sánh và xuất CSV.
-- `app.js`: Kết xuất đồ họa Canvas 2D, Địa cầu Mặt Trăng tương tác và điều hướng.
-- `data/sites.json`: Dữ liệu tọa độ 10 bãi đáp tiềm năng của NASA Artemis III & CLPS.
+## 1. Cấu trúc giao diện mới
+- **🏠 Trang chủ:** Trình bày rõ mục tiêu nghiên cứu/ứng dụng của web, hướng dẫn từng bước sử dụng các phân hệ và liên kết tới kho mã nguồn GitHub mở.
+- **🔭 Mô phỏng Chân trời:** Giữ nguyên khu vực mô phỏng đường chân trời địa hình 2 m LOLA DEM, điều chỉnh mốc thời gian UTC, chọn nhanh bãi đáp hoặc nhập tọa độ Selenographic tùy chỉnh cùng dải thông số Telemetry KPI.
+- **⚖ So sánh đối đầu (A vs B):** Phân hệ riêng để đối chiếu trực tiếp 2 bãi đáp bất kỳ với thẻ chênh lệch `Δ`, biểu đồ chồng quỹ đạo và bảng thông số chi tiết.
+- **📈 Biểu đồ & Radar 360°:** Đồ thị biến thiên góc cao Mặt Trời/Trái Đất theo thời gian, biểu đồ cực Polar Sky-Plot và dải trạng thái quan sát liên tục.
+- **🏆 Bảng xếp hạng:** Xếp hạng 10 bãi đáp NASA Artemis III & CLPS theo nhiều tiêu chí, cho phép bấm chọn nhanh sang màn hình mô phỏng.
+- **🕳 Địa hình & Dữ liệu NASA:** Mô hình mặt cắt độ sâu đáy hố/đường chân trời 0° và các cổng dữ liệu chính thống từ NASA JPL & LRO.
 
-## 2. Hướng dẫn chạy
-Chỉ cần giải nén toàn bộ thư mục và mở trực tiếp file `index.html` bằng trình duyệt (Chrome, Edge, Firefox, Safari) hoặc đẩy lên GitHub Pages.
+## 2. Cập nhật link GitHub của bạn
+Mở file `index.html` và thay đường dẫn `https://github.com/nasa/SpaceApps-Lunar-Navigator` tại thẻ `#githubRepoLink` (và nút trong thẻ `03 · NGUỒN GITHUB`) bằng URL repository thực tế của bạn.

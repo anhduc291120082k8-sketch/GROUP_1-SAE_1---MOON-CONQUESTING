@@ -1,4 +1,4 @@
-:root {
+ :root {
   --bg-deep: #090c12;
   --bg-card: rgba(13, 17, 24, 0.88);
   --bg-card-solid: #0e121a;
@@ -200,7 +200,9 @@ body {
   }
 }
 
-/* HOME PAGE STYLING */
+/* =================================================================== */
+/* HOME PAGE STYLING                                                   */
+/* =================================================================== */
 .home-hero-card {
   background: linear-gradient(135deg, rgba(16, 21, 31, 0.92) 0%, rgba(11, 14, 21, 0.88) 100%);
   border: 1px solid var(--border-subtle);

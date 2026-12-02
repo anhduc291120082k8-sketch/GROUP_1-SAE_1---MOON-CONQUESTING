@@ -469,6 +469,7 @@ function switchPageView(viewId) {
     sec.classList.toggle("active", sec.id === viewId);
   });
 
+  // Đợi trình duyệt hiển thị section xong rồi mới vẽ Canvas để tránh lỗi width = 0
   requestAnimationFrame(() => {
     if (viewId === "view-horizon") renderHorizonView();
     if (viewId === "view-h2h") renderHeadToHeadComparison();
